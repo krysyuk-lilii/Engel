@@ -33,6 +33,7 @@ namespace Node
 	public:
 		NodeType type;
 		Base(NodeType type);
+		virtual ~Base() {}
 	};
 
 	// Generic nodes (i.e. cast as Base*) shall NOT be directly freed via `delete`

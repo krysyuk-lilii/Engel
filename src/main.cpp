@@ -1,7 +1,7 @@
 #include <string.h>
-#include <jni.h>
 #include <wchar.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "value.hpp"
 #include "lexer.hpp"
 #include "parser.hpp"
@@ -47,7 +47,7 @@ void dis_obj(Value val, int indent)
 	switch (AS_OBJ(val)->type)
 	{
 		case OBJ_STRING:
-			printf("‘%s’", AS_CSTRING(val));
+			printf("'%s'", AS_CSTRING(val));
 			break;
 		case OBJ_FUNCTION:
 			printf("function:\n");
@@ -345,6 +345,7 @@ static auto open_file(const char* path)
 }
 int main(int argc, char *argv[])
 {
+	setvbuf(stdout, NULL, _IONBF, 0);
 	if (argc < 2)
 	{
 		puts("argument needed.");
@@ -356,12 +357,12 @@ int main(int argc, char *argv[])
 	Parser parser(&lexer, &vm, EN);
 	Compiler compiler(&parser, &vm);
 	auto func = compiler.compile();
+	dis(&func->chunk, 0);
 	vm.push(OBJ_VAL(func));
 	auto closure = new_closure(&vm, func);
 	vm.pop();
 	vm.push(OBJ_VAL(closure));
 	vm.call_val(OBJ_VAL(closure), 0);
-	dis(&func->chunk, 0);
 	vm.run();
 	free(program);
 	return 0;

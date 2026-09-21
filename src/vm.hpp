@@ -13,6 +13,7 @@ typedef struct
 class VM
 {
 public:
+	bool can_collect;
 	static bool  equiv(Value a, Value b);
 	static bool  is_true(Value val);
 	char* to_string(Value val);

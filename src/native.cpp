@@ -2,6 +2,7 @@
 #include "vm.hpp"
 #include "value.hpp"
 #include <stdio.h>
+#include <stdlib.h>
 #define NATIVE(lib, name) Value lib::name(VM* vm, int num_args, Value* stack)
 NATIVE(IO, print)
 {

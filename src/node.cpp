@@ -2,43 +2,12 @@
 #include "node.hpp"
 #include "value.hpp"
 #include <stdio.h>
+#include <stdlib.h>
 using namespace Node;
 
 void Node::destroy(Base* node)
 {
-	if (node == NULL)
-	{
-		return;
-	}
-	#define HANDLE(type, Class) \
-		case NODE_##type: \
-			/*puts("deletin' " #type);*/ \
-			delete (Class*)node; \
-			break
-	switch (node->type)
-	{
-		HANDLE (EXPR,     Expr);
-		HANDLE (GROUP,    Group);
-		HANDLE (UNARY,    Unary);
-		HANDLE (COND,     Cond);
-		HANDLE (BINARY,   Binary);
-		HANDLE (CONST,    Const);
-		HANDLE (INTERP,   StringInterp);
-		HANDLE (COMP,     Comparisons);
-		HANDLE (MATCH,    Match);
-		HANDLE (DEC,      Declarations);
-		HANDLE (SET,      Set);
-		HANDLE (GET,      Get);
-		HANDLE (BLOCK,    Block);
-		HANDLE (FUNC,     Func);
-		HANDLE (FUNCBODY, FuncBody);
-		HANDLE (RETURN,   Return);
-		HANDLE (FUNCCALL, FuncCall);
-		HANDLE (IF,       If);
-		HANDLE (WHILE,    While);
-		HANDLE (FIN,      Base);
-	}
-	#undef HANDLE
+	delete node;
 }
 
 Base::Base(NodeType type)

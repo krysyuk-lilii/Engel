@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stddef.h>
+#include <cstring>
 void print_val(Value val)
 {
 	switch (val.type)
@@ -15,7 +16,7 @@ void print_val(Value val)
 			printf("%g", AS_REAL(val));
 			break;
 		case VALUE_OBJ:
-			print_obj(AS_OBJ(val));
+			print_obj(val);
 			break;
 		case VALUE_BOOL:
 			printf("%s", AS_BOOL(val)? "true" : "false");
@@ -45,6 +46,12 @@ void print_obj(Value val)
 }
 static Obj* allocate_object(VM* vm, size_t size, ObjType type)
 {
+	#ifdef STRESS_GC
+		if (vm->can_collect)
+		{
+			collect(vm);
+		}
+	#endif
   auto object = (Obj*)reallocate(NULL, 0, size);
 
   object->type   = type;
@@ -53,7 +60,7 @@ static Obj* allocate_object(VM* vm, size_t size, ObjType type)
 
   vm->objects = object;
 	
-  printf("%p allocate %zu for %d\n", (void*)object, size, type);
+ // printf("%p allocate %zu for %d\n", (void*)object, size, type);
 
   return object;
 }

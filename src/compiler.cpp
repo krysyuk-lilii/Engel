@@ -2,6 +2,7 @@
 #include "value.hpp"
 #include "chunk.hpp"
 #include "parser.hpp"
+#include <stdio.h>
 #include <stdlib.h>
 #include <vector>
 using namespace Node;
@@ -32,6 +33,7 @@ void Compiler::init_scope(Scope* scope, ScopeType type)
 	scope->num_locals = 0;
 	scope->depth = 0;
 	scope->function = new_function(this->vm);
+	this->vm->push(OBJ_VAL(scope->function));
 	this->curr_scope = scope;
 	this->curr_scope->locals.push_back((Local) {
 		.name = (Token) {
@@ -48,6 +50,7 @@ Function* Compiler::end_scope()
 	this->emit_op(OP_RET);
 	auto func = this->curr_scope->function;
 	this->curr_scope = this->curr_scope->parent;
+	this->vm->pop();
 	return func;
 }
 void Compiler::begin_block()
@@ -224,7 +227,7 @@ Opcode Compiler::get_bin_op(TokenType type)
 		CONV (BAND_SET,   I_BAND);
 		CONV (TIL_SET,    I_XOR);
 		
-		// Comparision:
+		// Comparison:
 		CONV (LT,      LT);
 		CONV (GT,      GT);
 		CONV (LE,      LE);
@@ -668,6 +671,7 @@ void Compiler::visit(Base* node)
 }
 Function* Compiler::compile()
 {
+	this->vm->can_collect = false;
 	Scope scope;
 	this->init_scope(&scope, SCOPE_SCRIPT);
 	init_Chunk(this->chunk());
@@ -676,11 +680,13 @@ Function* Compiler::compile()
 		auto node = this->parser->parse();
 		if (node->type == NODE_FIN)
 		{
+			destroy(node);
 			break;
 		}
 		this->visit(node);
 		destroy(node);
 	}
 	auto result = this->end_scope();
+	this->vm->can_collect = true;
 	return result;
 }

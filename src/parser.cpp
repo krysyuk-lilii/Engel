@@ -2,6 +2,8 @@
 #include "node.hpp"
 #include "parser.hpp"
 #include "langs.hpp"
+#include <stdio.h>
+#include <stdlib.h>
 using namespace Node;
 Parser::Parser(Lexer* lexer, VM* vm, Lang lang)
 {

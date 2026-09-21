@@ -1,5 +1,6 @@
 #include <wchar.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "lexer.hpp"
 #include "memory.hpp"
 #include "langs.hpp"
@@ -102,6 +103,7 @@ void Lexer::skip_useless()
 		{
 			case ' ':
 			case '\t':
+			case '\r':
 				this->advance();
 				break;
 			case ';':

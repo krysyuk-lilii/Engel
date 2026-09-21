@@ -138,7 +138,7 @@ typedef struct
 #define IS_NULL(x) ((x).type == VALUE_NULL)
 
 void print_val(Value val);
-void print_obj(Obj*  obj);
+void print_obj(Value val);
 
 static inline bool isobjtype(Value val, ObjType type)
 {

@@ -4,10 +4,13 @@
 #include "chunk.hpp"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "asprintf.hpp"
 #include "native.hpp"
 VM::VM()
 {
+	this->can_collect   = true;
 	this->stack         = (Value*)malloc(sizeof(Value)*256);
 	this->top           = this->stack;
 	this->cap           = 0;
@@ -157,6 +160,7 @@ char* VM::to_string(Value val)
 					asprintf(&result, "UNKOWN OBJECT TYPE (LANGUAGE IMPLEMENTOR SCREWED UP!)");
 					break;
 			}
+			break;
 		}
 		default:
 			asprintf(&result, "UNKOWN TYPE (LANGUAGE IMPLEMENTOR SCREWED UP!)");

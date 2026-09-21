@@ -14,7 +14,7 @@ void write_Chunk(Chunk* chunk, uint8_t code)
 {
 	if (chunk->len >= chunk->cap)
 	{
-		int old = chunk->cap;
+		auto old = chunk->cap;
 		chunk->cap = GROW(old);
 		chunk->code = GROW_ARRAY(uint8_t, chunk->code, old, chunk->cap); 
 	}
