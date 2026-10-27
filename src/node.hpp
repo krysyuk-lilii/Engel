@@ -36,9 +36,6 @@ namespace Node
 		virtual ~Base() {}
 	};
 
-	// Generic nodes (i.e. cast as Base*) shall NOT be directly freed via `delete`
-	// instead, this function should be called to properly cast them
-	// after checking their NodeType, ensuring the correct destructor is called.
 	void destroy(Base* node);
 
 	class Const: public Base

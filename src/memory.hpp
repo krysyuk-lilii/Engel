@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include "value.hpp"
 #include "vm.hpp"
-//#define STRESS_GC
+#define STRESS_GC
 #define ALLOCATE(type, count) \
     (type*)reallocate(NULL, 0, sizeof(type) * (count))
 #define FREE(type, val) \

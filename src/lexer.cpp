@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include "lexer.hpp"
 #include "memory.hpp"
-#include "langs.hpp"
 
 ProtoString::ProtoString()
 {
@@ -27,13 +26,12 @@ void ProtoString::write(char ch)
 	++this->len;
 }
 
-Lexer::Lexer(const char* str, Lang lang)
+Lexer::Lexer(const char* str)
 {
 	this->start = str;
 	this->curr  = str;
 	this->line  = 1;
 	this->col   = 0;
-	this->lang  = lang;
 }
 bool Lexer::fin()
 {
@@ -159,52 +157,31 @@ TokenType Lexer::resolve_keyword(
 
 TokenType Lexer::resolve_ident()
 {
-	Keyword keywords[2][16]
+	Keyword keywords[16]
 	{
-		[EN] = {
-			{ "if",     2, TOKEN_IF     },
-			{ "let",    3, TOKEN_LET    },
-			{ "dec",    3, TOKEN_DEC    },
-			{ "else",   4, TOKEN_ELSE   },
-			{ "this",   4, TOKEN_THIS   },
-			{ "true",   4, TOKEN_TRUE   },
-			{ "false",  5, TOKEN_FALSE  },
-			{ "null",   4, TOKEN_NULL   },
-			{ "for",    3, TOKEN_FOR    },
-			{ "call",   4, TOKEN_CALL   },
-			{ "jump",   4, TOKEN_JUMP   },
-			{ "break",  5, TOKEN_BREAK  },
-			{ "while",  5, TOKEN_WHILE  },
-			{ "match",  5, TOKEN_MATCH  },
-			{ "return", 6, TOKEN_RETURN },
+		{ "if",     2, TOKEN_IF     },
+		{ "let",    3, TOKEN_LET    },
+		{ "dec",    3, TOKEN_DEC    },
+		{ "else",   4, TOKEN_ELSE   },
+		{ "this",   4, TOKEN_THIS   },
+		{ "true",   4, TOKEN_TRUE   },
+		{ "false",  5, TOKEN_FALSE  },
+		{ "null",   4, TOKEN_NULL   },
+		{ "for",    3, TOKEN_FOR    },
+		{ "call",   4, TOKEN_CALL   },
+		{ "jump",   4, TOKEN_JUMP   },
+		{ "break",  5, TOKEN_BREAK  },
+		{ "while",  5, TOKEN_WHILE  },
+		{ "match",  5, TOKEN_MATCH  },
+		{ "return", 6, TOKEN_RETURN },
 
-			{ NULL,     0, TOKEN_FIN    },
-		},
-		[ES] = {
-			{ "si",       2, TOKEN_IF     },
-			{ "sino",     4, TOKEN_ELSE   },
-			{ "por",      3, TOKEN_FOR    },
-			{ "mientras", 8, TOKEN_WHILE  },
-			{ "salta",    5, TOKEN_JUMP   },
-			{ "sale",     4, TOKEN_BREAK  },
-			{ "coincide", 8, TOKEN_MATCH  },
-			{ "deja",     4, TOKEN_LET    },
-			{ "dec",      3, TOKEN_DEC    },
-			{ "esto",     4, TOKEN_THIS   },
-			{ "llama",    5, TOKEN_CALL   },
-			{ "verdad",   6, TOKEN_TRUE   },
-			{ "falso",    5, TOKEN_FALSE  },
-			{ "nulo",     4, TOKEN_NULL   },
-			{ "regresa",  7, TOKEN_RETURN },
-
-			{ NULL,       0, TOKEN_FIN    },
-		},
+		{ NULL,     0, TOKEN_FIN    },
 	};
 	auto i = 0;
 	auto remainder = strlen(this->start);
 	for (;;)
 	{
-		auto keyword = &keywords[EN][i];
+		auto keyword = &keywords[i];
 		if (keyword->word == NULL)
 		{
 			break;
@@ -293,7 +270,6 @@ Token Lexer::double_str(VM* vm)
 	} while (!done);
 	string.write('\0');
 	auto final_string = copy_string(vm, string.chars, string.len - 1);
-	printf("String: %s\n", final_string->chars);
 	return this->new_token(type, OBJ_VAL((Obj*)final_string));
 }
 Token Lexer::single_str(VM* vm)
@@ -385,7 +361,6 @@ Token Lexer::single_str(VM* vm)
 	} while (!done);
 	string.write('\0');
 	auto final_string = copy_string(vm, string.chars, string.len - 1);
-	printf("String: %s\n", final_string->chars);
 	return this->new_token(type, OBJ_VAL((Obj*)final_string));
 }
 Token Lexer::scan(VM* vm)

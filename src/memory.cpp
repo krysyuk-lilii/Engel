@@ -20,7 +20,7 @@ void* reallocate(void* ptr, size_t old, size_t next)
 }
 static void free_obj(Obj* object)
 {
-	printf("%p free type %d\n", (void*)object, object->type);
+	//printf("%p free type %d\n", (void*)object, object->type);
 	switch (object->type)
 	{
 		case OBJ_FUNCTION:

@@ -1,15 +1,13 @@
 #include "lexer.hpp"
 #include "node.hpp"
 #include "parser.hpp"
-#include "langs.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 using namespace Node;
-Parser::Parser(Lexer* lexer, VM* vm, Lang lang)
+Parser::Parser(Lexer* lexer, VM* vm)
 {
 	this->lexer = lexer;
 	this->vm    = vm;
-	this->lang  = lang;
 	this->advance();
 }
 
@@ -66,11 +64,11 @@ bool Parser::taste(const int types[])
 	}
 	return false;
 }
-void Parser::error(const char* msg[])
+void Parser::error(const char* msg)
 {
-	puts(msg[this->lang]);
+	puts(msg);
 }
-void Parser::eat(TokenType type, const char* error[])
+void Parser::eat(TokenType type, const char* error)
 {
 	if (!this->taste(type))
 	{
@@ -129,10 +127,7 @@ Base* Parser::finish_call(Base* node)
 				result->args.push_back(this->expr());
 				this->skip_breaks();
 			} while (this->taste(TOKEN_COMMA));
-			this->eat(TOKEN_RPAREN, (const char*[]) {
-				[EN] = "Expected `)`",
-				[ES] = "Se esperó `)`",
-			});
+			this->eat(TOKEN_RPAREN, "Expected `)`");
 			//puts("finished call");
 		}
 		return result;
@@ -175,10 +170,7 @@ Base* Parser::factor()
 			auto interp = new Interpolation(start, value);
 			str_interp->list.push_back(interp);
 		} while (this->taste(TOKEN_INTERP));
-		this->eat(TOKEN_STRING, (const char*[]) {
-			[EN] = "Unclosed string",
-			[ES] = "Cadena sin callar",
-		});
+		this->eat(TOKEN_STRING, "Unclosed string");
 		str_interp->cap = this->prev;
 		result = str_interp;
 	}
@@ -197,10 +189,7 @@ Base* Parser::factor()
 		auto match = new Match;
 		match->comp = this->expr();
 		this->skip_breaks();
-		this->eat(TOKEN_LBRACE, (const char*[]) {
-			[EN] = "Expected `{`",
-			[ES] = "Se esperó `{`",
-		});
+		this->eat(TOKEN_LBRACE, "Expected `{`");
 		for (;;)
 		{
 			this->skip_breaks();
@@ -220,17 +209,11 @@ Base* Parser::factor()
 				curr->checks.push_back(this->expr());
 				this->skip_breaks();
 			} while (this->taste(TOKEN_COMMA));
-			this->eat(TOKEN_FAT_ARROW, (const char*[]) {
-				[EN] = "Expected `=>`",
-				[ES] = "Se esperó `=>`",
-			});
+			this->eat(TOKEN_FAT_ARROW, "Expected `=>`");
 			curr->then = this->expr();
 		}
 		this->skip_breaks();
-		this->eat(TOKEN_ELSE, (const char*[]) {
-			[EN] = "Expected else clause",
-			[ES] = "Se esperó cláusula de `sino`",
-		});
+		this->eat(TOKEN_ELSE, "Expected else clause");
 		this->skip_breaks();
 		match->other = this->expr();
 		result = match;
@@ -266,17 +249,11 @@ Base* Parser::factor()
 				} while (this->taste(TOKEN_COMMA));
 			}
 		}
-		this->eat(TOKEN_RPAREN, (const char*[]) {
-			[EN] = "Expected `)`",
-			[ES] = "Se esperó `)`",
-		});
+		this->eat(TOKEN_RPAREN, "Expected `)`");
 		this->skip_breaks();
 		if (func != NULL)
 		{
-			this->eat(TOKEN_ARROW, (const char*[]) {
-				[EN] = "Expected `->`",
-				[ES] = "Se esperó `->`",
-			});
+			this->eat(TOKEN_ARROW, "Expected `->`");
 			this->skip_breaks();
 			func->body = this->func_body();
 			result = func;
@@ -422,10 +399,7 @@ Base* Parser::ifelse()
 	if (this->taste(TOKEN_IF))
 	{
 		auto cond = this->ifelse();
-		this->eat(TOKEN_ELSE, (const char*[]) {
-			[EN] = "Expected else clause.",
-			[ES] = "Se esperó cláusula de `sino`",
-		});
+		this->eat(TOKEN_ELSE, "Expected else clause.");
 		auto other = this->ifelse();
 		result = new If(cond, result, other);
 	}
@@ -458,10 +432,7 @@ Base* Parser::ass()
 			case NODE_GET: break;
 			default:
 			{
-				this->error((const char*[]) {
-					[EN] = "Invalid target for assignment.",
-					[ES] = "Objetivo invalido para asignación.",
-				});
+				this->error("Invalid target for assignment.");
 				break;
 			}
 		}
@@ -475,10 +446,7 @@ Base* Parser::expr()
 }
 Base* Parser::block()
 {
-	this->eat(TOKEN_LBRACE, (const char*[]) {
-		[EN] = "Expected `{`",
-		[ES] = "Se esperó `{`",
-	});
+	this->eat(TOKEN_LBRACE, "Expected `{`");
 	auto result = new Block;
 	while (!(this->sniff(TOKEN_RBRACE) || this->sniff(TOKEN_FIN)))
 	{
@@ -487,10 +455,7 @@ Base* Parser::block()
 		if (stmt == NULL) continue;
 		result->list.push_back(stmt);
 	}
-	this->eat(TOKEN_RBRACE, (const char*[]) {
-		[EN] = "Expected `}`",
-		[ES] = "Se esperó `}`",
-	});
+	this->eat(TOKEN_RBRACE, "Expected `}`");
 	return result;
 }
 Base* Parser::stmt()
@@ -546,15 +511,9 @@ Base* Parser::dec()
 		do
 		{
 			this->skip_breaks();
-			this->eat(TOKEN_ID, (const char*[]) {
-				[EN] = "Expected identifier",
-				[ES] = "Se esperó un identificador",
-			});
+			this->eat(TOKEN_ID, "Expected identifier");
 			auto name = this->prev;
-			this->eat(TOKEN_SET, (const char*[]) {
-				[EN] = "Expected `=`",
-				[ES] = "Se esperó `=`",
-			});
+			this->eat(TOKEN_SET, "Expected `=`");
 			auto value = this->expr();
 			auto dec = new Declaration(name, value, true);
 			result->list.push_back(dec);

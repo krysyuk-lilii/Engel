@@ -2,7 +2,6 @@
 #define parser_header
 #include "node.hpp"
 #include "vm.hpp"
-#include "langs.hpp"
 class Parser
 {
 private:
@@ -10,15 +9,13 @@ private:
 	Token curr;
 	Token prev;
 	VM*  vm;
-	
-	Lang lang;
 
 	bool errored;
 	bool panic;
-	void error(const char* msg[]);
+	void error(const char* msg);
 	bool fin();
 	void advance();
-	void eat(TokenType type, const char* error[]);
+	void eat(TokenType type, const char* error);
 	bool taste(TokenType type);
 	bool sniff(TokenType type);
 	bool taste(const int types[]);
@@ -49,7 +46,7 @@ private:
 	Node::Base* dec();
 	
 public:
-	Parser(Lexer* lexer, VM* vm, Lang lang);
+	Parser(Lexer* lexer, VM* vm);
 	Node::Base* parse();
 	bool panicking();
 };

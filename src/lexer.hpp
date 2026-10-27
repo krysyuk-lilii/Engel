@@ -3,7 +3,6 @@
 #include "vm.hpp"
 #include "value.hpp"
 #include <wchar.h>
-#include "langs.hpp"
 
 #define MAX_INTERPS 16
 typedef enum
@@ -116,7 +115,6 @@ typedef struct
 class Lexer
 {
 private:
-	Lang lang;
 	
 	const char* start;
 	const char* curr;
@@ -144,7 +142,7 @@ private:
 	Token     new_token(TokenType type);
 	Token     new_token(TokenType type, Value value);
 public:
-	Lexer(const char* str, Lang lang);
+	Lexer(const char* str);
 	Token scan(VM* vm);
 };
 #endif

@@ -9,7 +9,6 @@
 #include "chunk.hpp"
 #include "node.hpp"
 #include "vm.hpp"
-#include "langs.hpp"
 /*Lexer lexer(
 	"match 30 {"
 	"	20, 10 => 55"
@@ -353,8 +352,8 @@ int main(int argc, char *argv[])
 	}
 	auto program = open_file(argv[1]);
 	VM vm;
-	Lexer lexer(program, EN);
-	Parser parser(&lexer, &vm, EN);
+	Lexer lexer(program);
+	Parser parser(&lexer, &vm);
 	Compiler compiler(&parser, &vm);
 	auto func = compiler.compile();
 	dis(&func->chunk, 0);
