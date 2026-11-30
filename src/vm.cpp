@@ -258,14 +258,10 @@ void VM::run()
 			} \
 		} while (false)
 	#define UINT() \
-		do \
-		{  \
+		do { \
 			ip += 4; \
-			uint = ( \
-				((ip[-4] << 24) & 0xFF) | \
-				((ip[-3] << 16) & 0xFF) | \
-				((ip[-2] <<  8) & 0xFF) | \
-				((ip[-1])       & 0xFF)); \
+			uint = ((uint32_t)ip[-4] << 24) | ((uint32_t)ip[-3] << 16) | \
+				((uint32_t)ip[-2] << 8)  |  (uint32_t)ip[-1]; \
 		} while (false)
 
 
@@ -478,8 +474,12 @@ void VM::run()
 			*frame->closure->upvalues[uleb]->loc = PEEK(0);
 			DISPATCH();
 		OP(EQUIV):
-			PUT(0, BOOL_VAL(this->equiv(POP(), PEEK(0))));
+		{
+			auto b = POP();
+			auto a = PEEK(0);
+			PUT(0, BOOL_VAL(VM::equiv(a, b)));
 			DISPATCH();
+		}
 		OP(GOTO):
 			UINT();
 			ip = frame->closure->func->chunk.code + uint;

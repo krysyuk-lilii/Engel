@@ -148,6 +148,7 @@ ObjString* take_string(VM* vm, char* chars, int len)
 	auto interned = map_find_str(&vm->strings, chars, len, hash);
 	if (interned != NULL)
 	{
+		FREE_ARRAY(char, chars, len + 1);
 		return interned;
 	}
 	return new_string(vm, chars, len, hash);

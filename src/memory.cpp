@@ -161,12 +161,25 @@ static void sweep(VM* vm)
 		}
 	}
 }
+static void remove_white_strings(VM* vm)
+{
+	Map* map = &vm->strings;
+	for (uint64_t i = 0; i < map->cap; ++i)
+	{
+		MapEntry* entry = &map->entries[i];
+		if (entry->key != NULL && !entry->key->header.marked)
+		{
+			entry->key   = NULL;
+			entry->value = BOOL_VAL(true);
+		}
+	}
+}
+
 void collect(VM* vm)
 {
-	puts("Begin GC");
 	mark_roots(vm);
+	remove_white_strings(vm);
 	sweep(vm);
-	puts("End GC");
 }
 void free_objects(VM* vm)
 {
